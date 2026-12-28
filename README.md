@@ -1,27 +1,52 @@
 # Smart Charging Service
 
-A driver plugs in at noon, needs 1 kWh and leaves at 12:30. This service records that window and checks whether the charger is free. [Optimization](https://github.com/rishitank1805/optimization-service#readme) decides which quarter hour to use when you run a plan.
+Smart Charging records when an electric vehicle plugs in, when it needs to leave and how much energy it needs. It also checks that two vehicles haven’t booked the same charger at the same time.
 
-## Run locally
+The goal is to give the site flexibility over when to charge. If a driver has 30 minutes before departure and needs only 15 minutes of charging, the [Optimization Service](https://github.com/rishitank1805/optimization-service#readme) can choose the cheaper of those two intervals.
 
-Use Python 3.12 or newer and a shell such as Bash or Zsh. Django and Django REST Framework serve the API. You can start the server, check its health and run tests with the other services stopped. See [requirements.txt](requirements.txt) for package versions.
+## Local setup
+
+You’ll need Git, Python 3.12 or newer and a terminal running Bash or Zsh. The default setup uses SQLite.
+
+### 1. Get the code
+
+If you already have the repository, open its directory and skip to step 2.
 
 ```bash
 git clone https://github.com/rishitank1805/smart-charging-service.git
 cd smart-charging-service
+```
+
+### 2. Install the dependencies and set up the database
+
+Django and Django REST Framework serve the API. The packages are listed in [requirements.txt](requirements.txt).
+
+```bash
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
 python manage.py migrate
+```
+
+### 3. Start the server
+
+Run this from the repository directory each time you want to start the service.
+
+```bash
+source .venv/bin/activate
 python manage.py runserver
 ```
 
-On later starts, activate the environment and run `python manage.py runserver` from the repository directory. The default port is `8003`. In a second terminal, try `GET /health/` without a token.
+### 4. Check that it’s running
+
+Leave the server running and open a second terminal. You can check the service on port `8003` even when the other services are stopped.
 
 ```bash
 BASE=http://127.0.0.1:8003
 curl -sS "$BASE/health/"
 ```
+
+You should see this response.
 
 ```json
 {"service": "smart-charging"}
